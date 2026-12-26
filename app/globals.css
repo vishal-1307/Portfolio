@@ -353,13 +353,6 @@ h1, h2, h3, h4 { letter-spacing: -.023em; color: var(--ink); }
   .featured:is(:hover,:focus-visible) .inner-type { transform: rotate(41.53846deg); }
   .featured:is(:hover,:focus-visible) .outer-type { transform: rotate(-13.84615deg); }
   .featured:is(:hover,:focus-visible) .engraving { transform: rotate(15deg); }
-  @supports (animation-timeline: view()) {
-    .project-image, .case-notes section, .experience-item, .contact-intro {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
