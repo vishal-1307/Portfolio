@@ -2,33 +2,37 @@
   "name": "vishal-thakur-portfolio",
   "version": "3.0.0",
   "private": true,
-  "description": "Personal portfolio — Vishal Kumar Thakur, full-stack developer & founder",
+  "description": "Portfolio of Vishal Kumar Thakur, full-stack and applied AI developer",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "resume:pdf": "tsx scripts/generate-resume.ts"
   },
   "dependencies": {
-    "@react-three/fiber": "9.7.0",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
     "@vercel/analytics": "2.0.1",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "three": "0.186.0"
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.20.3",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
-    "@types/three": "0.186.0",
     "eslint": "9.39.1",
     "eslint-config-next": "16.3.5",
+    "pdfkit": "^0.21.0",
     "postcss": "8.5.28",
     "sharp": "^0.35.4",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "5.9.3"
   }
 }

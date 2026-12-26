@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: site.url,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
+    { url: site.url },
+    { url: `${site.url}/resume` },
+    ...projects.map(({ slug }) => ({ url: `${site.url}/work/${slug}` })),
   ];
 }

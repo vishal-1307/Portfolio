@@ -1,239 +1,140 @@
-/**
- * ─────────────────────────────────────────────────────────────────────────
- *  FLAGSHIP WORK — curated, not exhaustive.
- * ─────────────────────────────────────────────────────────────────────────
- *  Six deep-dives. Anything that does not earn a case study lives in `alsoBuilt`.
- *
- *  `repo`: a URL, "" (hidden), or "private" (renders a locked badge).
- *  `live`: a URL, or "" to hide the button.
- *  `visual`: "image" uses /public/projects/<id>.webp; "diagram" renders the
- *  hand-built SVG keyed by `id` in components/sections/ProjectDiagram.tsx —
- *  used where there is no public UI to screenshot.
- */
+type ProjectLink = { label: string; href: string };
 
 export type Project = {
-  id: string;
+  slug: string;
   name: string;
-  hook: string;
-  status: "In production" | "Live" | "Private beta" | "Prototype";
-  year: string;
-  /** One paragraph of what it actually is. */
+  category: string;
   summary: string;
-  /** The hard part. Security, scale, or automation — never feature lists. */
-  hard: { label: string; detail: string }[];
-  stack: string[];
-  live: string;
-  repo: string;
-  visual: "image" | "diagram";
+  role: string;
+  status: string;
+  context: string;
+  contributions: readonly string[];
+  tools: readonly string[];
+  image: { src: string; alt: string; width: number; height: number };
+  links: readonly ProjectLink[];
 };
 
-export const projects: Project[] = [
-  {
-    id: "hungriees",
-    name: "Hungriees",
-    hook: "Campus food pre-ordering that takes real money, from real students, every day.",
-    status: "In production",
-    year: "2026",
-    summary:
-      "Students pre-order from campus outlets and skip the queue; shopkeepers get a live order board, analytics and payouts. React Native (Expo) client, FastAPI backend, Neon Postgres, Clerk auth, Cloudinary media, Razorpay payments. Multi-role — customer, shopkeeper, admin — with the entire money path computed server-side.",
-    hard: [
-      {
-        label: "Payment webhooks are HMAC-verified",
-        detail:
-          "Razorpay callbacks are rejected unless the signature validates against the raw request body. Order totals are recomputed on the server at capture time, so the client never gets a say in what it owes.",
-      },
-      {
-        label: "IDOR protection across every resource",
-        detail:
-          "Ownership is enforced at the query layer, not the route. A customer cannot fetch, mutate or refund another customer order by changing an ID, and a shopkeeper is scoped to their own outlet.",
-      },
-      {
-        label: "Timing-attack fixes on secret comparison",
-        detail:
-          "Token and signature checks were rewritten to constant-time comparison after the naive equality checks turned out to leak length and prefix information under timing measurement.",
-      },
-      {
-        label: "Forward-only order state machine",
-        detail:
-          "Orders move through a fixed sequence and cannot be replayed, reversed or skipped. A retried webhook or a double-tapped button lands on the same final state instead of double-charging.",
-      },
-    ],
-    stack: ["React Native", "Expo", "FastAPI", "Neon Postgres", "Clerk", "Razorpay", "Cloudinary"],
-    live: "https://hungriees.app",
-    repo: "private",
-    visual: "image",
+export const kryptonite: Project = {
+  slug: "kryptonite",
+  name: "Kryptonite",
+  category: "Team project · Cryptography education",
+  summary: "A browser-based visualizer that makes cryptography easier to follow, one step at a time.",
+  role: "Website developer, Team Kryptonite",
+  status: "Public demo",
+  context:
+    "Cryptography can be difficult to learn from a final output and a textbook formula. Team Kryptonite built a classroom tool that lets learners follow each transformation using their own sample input.",
+  contributions: [
+    "Built the project website for Team Kryptonite.",
+    "The site brings interactive walkthroughs for classical ciphers, modern encryption, hashing, and encoding together in one browser-based interface.",
+    "Learners can work through examples at their own pace, with visual steps and plain-language explanations.",
+  ],
+  tools: ["JavaScript", "HTML", "CSS"],
+  image: {
+    src: "/projects/kryptonite.webp",
+    alt: "Kryptonite project artwork: See how ciphers work, one step at a time.",
+    width: 1200,
+    height: 630,
   },
-  {
-    id: "dkom",
-    name: "DKOM",
-    hook: "A Mithila art brand — art you wear, art you live with — audited before launch.",
-    status: "Live",
-    year: "2026",
-    summary:
-      "A contemporary Mithila art label selling apparel and pieces for the home, built on Next.js and TypeScript. The catalogue runs a dual fulfilment model: Ready-to-Ship stock that ships immediately, and Made-to-Order work priced and scheduled per commission, because hand-painted pieces cannot be treated like warehouse inventory.",
-    hard: [
-      {
-        label: "Patched a Next.js CVE before launch",
-        detail:
-          "A dependency audit during pre-launch surfaced a known Next.js advisory affecting the version in use. Patched and re-verified, with the upgrade path documented so the fix does not regress on the next install.",
-      },
-      {
-        label: "IDOR fixed on order lookup",
-        detail:
-          "Order and address endpoints were returning records by ID without binding them to the session. Rewritten so every read and write is scoped to the authenticated customer.",
-      },
-      {
-        label: "Rate limiting on the abusable routes",
-        detail:
-          "Auth, checkout and enquiry endpoints are throttled per identity and per IP, which closes off credential stuffing and cheap enumeration of the order space.",
-      },
-      {
-        label: "Two fulfilment models in one catalogue",
-        detail:
-          "Ready-to-Ship and Made-to-Order carry different stock rules, lead times and pricing logic, resolved in a single product model so the storefront never promises a delivery date the studio cannot hit.",
-      },
-    ],
-    stack: ["Next.js", "TypeScript", "Tailwind", "Postgres", "E-commerce"],
-    live: "https://www.dkom.store",
-    repo: "private",
-    visual: "image",
-  },
-  {
-    id: "astrosaathi",
-    name: "AstroSaathi",
-    hook: "Vedic astrology with an AI reading layer — bilingual, and free.",
-    status: "Live",
-    year: "2026",
-    summary:
-      "Birth-chart generation backed by the Prokerala API, with Claude reading the chart back to you in plain language instead of raw tables of houses and degrees. Astro 5 with Neon Postgres and Drizzle, Better Auth for sessions, and the whole interface in both English and Hindi. Free to use, with no paywall on a reading.",
-    hard: [
-      {
-        label: "AI interpretation grounded in real chart data",
-        detail:
-          "Prokerala returns the chart mathematics; Claude turns it into readable interpretation. The prompt is bound to the computed chart so the model explains that data rather than inventing a horoscope.",
-      },
-      {
-        label: "Bilingual end to end",
-        detail:
-          "English and Hindi across the UI, the chart labels and the generated interpretation — not a translated menu bar sitting on top of English output.",
-      },
-      {
-        label: "Islands architecture keeps it fast",
-        detail:
-          "Astro 5 ships the chart pages as mostly static HTML and hydrates only the interactive pieces, so a chart loads quickly on the low-end Android phones most of the audience uses.",
-      },
-    ],
-    stack: ["Astro 5", "Neon", "Drizzle", "Better Auth", "Claude API", "Prokerala API"],
-    live: "https://astrosaathi.vercel.app",
-    repo: "private",
-    visual: "image",
-  },
-  {
-    id: "dashy",
-    name: "Dashy",
-    hook: "A productivity SaaS with a 51-table schema behind a phone-first interface.",
-    status: "Private beta",
-    year: "2026",
-    summary:
-      "One place for tasks, habits, notes, finance and everything else that was scattered across five different apps. Next.js 15 and React 19 on a 51-table Prisma schema, Better Auth for sessions, Zustand for client state. Designed phone-first, because that is where the check-ins actually happen.",
-    hard: [
-      {
-        label: "51 tables that still answer fast",
-        detail:
-          "A domain this wide gets slow at the joins. The schema is normalised with explicit indexes on the access paths the dashboard actually uses, so the home view stays a small number of queries instead of an N+1 cascade.",
-      },
-      {
-        label: "Mobile-first, not mobile-tolerated",
-        detail:
-          "Layouts are designed at 390px and scaled up. Every primary action sits inside thumb reach, and the desktop view is the adaptation rather than the reference.",
-      },
-      {
-        label: "Typed all the way through",
-        detail:
-          "Prisma types flow through the server layer into the React components, so a schema change surfaces as a compile error instead of a runtime blank screen.",
-      },
-    ],
-    stack: ["Next.js 15", "React 19", "TypeScript", "Prisma", "Better Auth", "Zustand"],
-    live: "https://dashy-weld-psi.vercel.app",
-    repo: "private",
-    visual: "image",
-  },
-  {
-    id: "diamond-jewellers",
-    name: "Diamond Jewellers",
-    hook: "The family shop, with a RAG chatbot and gold rates that post themselves.",
-    status: "Live",
-    year: "2026",
-    summary:
-      "A storefront for the family jewellery business: Astro 5 with React islands on the front, FastAPI behind it. A retrieval-augmented chatbot answers product and store questions from pgvector embeddings on Neon with Gemini generating the reply, and a scheduled job publishes the day gold and silver rates without anyone opening a laptop.",
-    hard: [
-      {
-        label: "RAG over pgvector, not a bare LLM",
-        detail:
-          "Questions are answered from embedded shop and catalogue content retrieved out of pgvector on Neon Postgres, with Gemini generating from those passages. Grounding it in real content is what stops it inventing prices.",
-      },
-      {
-        label: "Daily rate posting via GitHub Actions",
-        detail:
-          "A scheduled workflow pulls the day gold and silver rates, renders the post and publishes it. The shop daily rate update went from a manual chore to a cron line.",
-      },
-      {
-        label: "Islands keep the chatbot off the critical path",
-        detail:
-          "The storefront is static Astro output and only the chat island hydrates. A visitor browsing rings never pays the JavaScript cost of a chatbot they did not open.",
-      },
-    ],
-    stack: ["Astro 5", "React", "FastAPI", "pgvector", "Gemini API", "GitHub Actions"],
-    live: "https://diamond-jewellers.vercel.app",
-    repo: "https://github.com/vishal-1307/diamond-jewellers",
-    visual: "image",
-  },
-  {
-    id: "ai-cctv",
-    name: "AI CCTV Theft Detection",
-    hook: "Shoplifting detection for kirana shops, on the camera they already own.",
-    status: "Prototype",
-    year: "2026",
-    summary:
-      "Small neighbourhood shops in India lose stock they never see leave. This runs a YOLOv11 model, trained and served through Roboflow, against the existing CCTV feed and sends the owner a WhatsApp alert through Twilio the moment it flags a likely theft. Aimed at a ₹999/month subscription — priced for a shop, not an enterprise.",
-    hard: [
-      {
-        label: "Trained on the shelf, not on a benchmark",
-        detail:
-          "The dataset is annotated from shop-floor footage with bad angles, bad light and cluttered shelves, because a model tuned on clean academic video falls apart in an actual kirana aisle.",
-      },
-      {
-        label: "The alert arrives where the owner already is",
-        detail:
-          "Detections go out as Twilio WhatsApp messages. No app to install and no dashboard to watch — the owner gets a message on the number they use all day.",
-      },
-      {
-        label: "The price set the architecture",
-        detail:
-          "₹999 a month, running against the camera already on the wall. That business constraint drove the technical one: inference has to be cheap enough to survive the price.",
-      },
-    ],
-    stack: ["Python", "YOLOv11", "Roboflow", "Twilio", "Computer Vision"],
-    live: "",
-    repo: "private",
-    visual: "diagram",
-  },
-];
+  links: [
+    { label: "Open live demo", href: "https://team-kryptonite.vercel.app/" },
+    { label: "View source", href: "https://github.com/vishal-1307/kryptonite" },
+  ],
+};
 
-/** Real, but not case-study material. One line each. */
-export const alsoBuilt = [
+export const hungriees: Project = {
+  slug: "hungriees",
+  name: "Hungriees",
+  category: "Independent project · Campus ordering",
+  summary: "A campus food pre-ordering platform with a checkout flow built around Razorpay payments.",
+  role: "Founder & developer",
+  status: "Public site and completed ordering build",
+  context:
+    "Long food-court queues at LPU gave students a reason to order ahead. I built a campus ordering flow that takes users from browsing menus to arranging pickup.",
+  contributions: [
+    "Built the student ordering flow, from menu browsing and cart through payment confirmation and fulfillment.",
+    "Integrated Razorpay and verified incoming payment webhooks.",
+    "Added idempotency so repeated payment notifications do not process the same order twice.",
+  ],
+  tools: ["React Native", "Expo", "FastAPI", "PostgreSQL", "Razorpay"],
+  image: {
+    src: "/projects/hungriees.webp",
+    alt: "Hungriees homepage with menu browsing and pre-order options.",
+    width: 1600,
+    height: 1000,
+  },
+  links: [{ label: "Visit public site", href: "https://hungriees.app/" }],
+};
+
+export const diamondJewellers: Project = {
+  slug: "diamond-jewellers",
+  name: "Diamond Jewellers",
+  category: "Freelance project · Catalogue and applied AI",
+  summary: "A jewellery catalogue with daily metal pricing, plus an AI assistant developed for product and policy questions.",
+  role: "Freelance developer",
+  status: "Public catalogue · AI assistant developed",
+  context:
+    "The family jewellery business needed an online catalogue that customers could browse and a way to show current gold and silver rates.",
+  contributions: [
+    "Built the public catalogue and integrated gold and silver rate updates.",
+    "Developed a FastAPI backend for a retrieval-augmented assistant that looks up product and policy information.",
+    "Used pgvector to retrieve relevant store information and Gemini to generate an answer from it.",
+  ],
+  tools: ["Astro", "React", "FastAPI", "PostgreSQL", "pgvector", "Gemini API"],
+  image: {
+    src: "/projects/diamond-jewellers.webp",
+    alt: "Diamond Jewellers catalogue homepage and featured collection preview.",
+    width: 1600,
+    height: 1000,
+  },
+  links: [
+    { label: "Visit public catalogue", href: "https://diamond-jewellers.vercel.app/" },
+    { label: "View source", href: "https://github.com/vishal-1307/diamond-jewellers" },
+  ],
+};
+
+export const dkom: Project = {
+  slug: "dkom",
+  name: "DKOM",
+  category: "Web development · Mithila art",
+  summary: "A catalogue of hand-painted work from Madhubani. Visitors can browse paintings, clothing and bags, then enquire about a piece.",
+  role: "Web developer",
+  status: "Live catalogue · Enquiries only",
+  context:
+    "A customer looking for a painting and someone commissioning a hand-painted kurti have different questions. The site needs to show the detail of the work and make it easy to contact the studio.",
+  contributions: [
+    "Worked on the catalogue in Next.js and TypeScript, separating paintings from clothing and bags.",
+    "Added paths from the collections to product enquiries and custom commissions.",
+    "Linked the catalogue to the artist’s story and a guide to the painting process.",
+  ],
+  tools: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+  image: {
+    src: "/projects/dkom-catalogue.jpg",
+    alt: "DKOM’s homepage showing a hand-painted kurti beside a framed Mithila painting.",
+    width: 1600,
+    height: 1000,
+  },
+  links: [{ label: "Visit catalogue", href: "https://www.dkom.store/" }],
+};
+
+export const projects = [kryptonite, hungriees, diamondJewellers, dkom];
+
+export const additionalWork = [
   {
-    name: "FRIDAY",
-    hook: "A voice assistant that never leaves the machine — Whisper for speech, Ollama for the model, Piper for the voice. Fully local pipeline, no cloud round-trip, no transcript leaving the laptop.",
-    stack: ["Python", "Whisper", "Ollama", "Piper"],
-    live: "",
-    repo: "private",
+    name: "The Cinevows",
+    status: "Client website",
+    description: "Worked on an Astro wedding photography site with film galleries, enquiry flows, and a WhatsApp planner.",
+    link: { label: "Public site", href: "https://the-cinevows-wedding-stories.vishal1307.chatgpt.site/" },
   },
   {
-    name: "Mithila KritiKala",
-    hook: "The website for the trust I founded — artisan stories, training programmes and donation paths for a registered public charity.",
-    stack: ["React", "Tailwind"],
-    live: "https://mithilakritikala.com",
-    repo: "",
+    name: "Jaynagar Milan Utsav",
+    status: "Event ticketing build",
+    description: "Built an event registration and ticketing workflow with payments and downloadable passes.",
+    link: { label: "Source", href: "https://github.com/vishal-1307/dandiyaa" },
   },
-];
+  {
+    name: "College Timetable Generator",
+    status: "Prototype",
+    description: "Built a scheduling prototype that models room, faculty, and class constraints.",
+    link: { label: "Source", href: "https://github.com/vishal-1307/c-t-generator" },
+  },
+] as const;
