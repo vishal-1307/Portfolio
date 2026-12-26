@@ -7,32 +7,34 @@ import { Footer } from "@/components/layout/Footer";
 import { Contact } from "@/components/sections/Contact";
 import { additionalWork, diamondJewellers, dkom, hungriees, type Project } from "@/content/projects";
 import { site, skills } from "@/content/site";
+import { resumeExperience } from "@/content/resume";
+import { pageMetadata, profileSchema } from "@/content/metadata";
+import { JsonLd } from "@/components/JsonLd";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = pageMetadata("portfolio");
 
 function ProjectCard({ project }: { project: Project }) {
+  if (!project.image) return null;
   return (
     <article className="project-card">
-      <div className="project-image">
-        <Image
-          {...project.image}
-          alt=""
-          sizes="(max-width: 700px) 94vw, (max-width: 979px) 47vw, (max-width: 1180px) 31vw, 360px"
-        />
-      </div>
-      <div className="card-body">
-        <p className="meta">{project.category}</p>
+      <Link className="project-title-link" href={`/work/${project.slug}`}>
+        <div className="project-image">
+          <Image
+            {...project.image}
+            alt=""
+            sizes="(max-width: 700px) 94vw, (max-width: 979px) 47vw, (max-width: 1180px) 31vw, 360px"
+          />
+        </div>
         <h3>{project.name}</h3>
+      </Link>
+      <div className="card-body">
+        <p className="meta">{project.role} · {project.status}</p>
         <p>{project.summary}</p>
+        <p className="project-stack">{project.tools.slice(0, 3).join(" · ")}</p>
         <div className="card-links">
-          <Link className="text-link" href={`/work/${project.slug}`} aria-label={`Read the ${project.name} case study`}>
-            Case study
-          </Link>
-          {project.links[0] && (
-            <a className="quiet-link" href={project.links[0].href} aria-label={`Visit ${project.name}`}>
-              Visit site
-            </a>
-          )}
+          {project.links.map(({ href, label }) => (
+            <a className="quiet-link" key={href} href={href} aria-label={`${label} · ${project.name}`}>{label}</a>
+          ))}
         </div>
       </div>
     </article>
@@ -42,15 +44,14 @@ function ProjectCard({ project }: { project: Project }) {
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={profileSchema()} />
       <Navbar trackSections />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <section className="hero wrap" id="about" aria-labelledby="name">
           <div className="hero-copy">
             <p className="eyebrow">{site.title}</p>
-            <h1 id="name">Vishal Kumar<br />Thakur</h1>
-            <p className="hero-lead">
-              I study cybersecurity at LPU. I built Hungriees for campus food pickup and an AI assistant for my family’s jewellery business.
-            </p>
+            <h1 id="name">Vishal Kumar{" "}<br />Thakur</h1>
+            <p className="hero-lead">{site.introduction}</p>
             <p className="hero-availability"><span aria-hidden="true" />{site.availability}</p>
             <div className="actions">
               <a className="button button-primary" href="#work">View my work</a>
@@ -58,12 +59,16 @@ export default function HomePage() {
                 Download Resume
               </a>
             </div>
+            <div className="hero-profiles">
+              <a className="quiet-link" href={site.github}>GitHub</a>
+              <a className="quiet-link" href={site.linkedin}>LinkedIn</a>
+            </div>
           </div>
-          <Link className="featured" href="/work/kryptonite" aria-label="Read the Kryptonite case study">
+          <Link className="featured" href="/work/kryptonite">
             <LetterWheel />
             <span className="feature-caption">
-              <span className="eyebrow">Featured project</span>
-              <strong>Kryptonite</strong>
+              <strong>Explore Kryptonite</strong>
+              <span>Interactive cryptography visualizer</span>
             </span>
           </Link>
         </section>
@@ -88,7 +93,7 @@ export default function HomePage() {
                     <p className="meta">{project.status}</p>
                   </div>
                   <p className="work-list-description">{project.description}</p>
-                  <a className="text-link" href={project.link.href} aria-label={`${project.link.label}: ${project.name}`}>
+                  <a className="text-link" href={project.link.href} aria-label={`${project.link.label} · ${project.name}`}>
                     {project.link.label}
                   </a>
                 </li>
@@ -103,6 +108,14 @@ export default function HomePage() {
               <h2 id="experience-title">Experience & education</h2>
             </div>
             <div className="experience-grid">
+              {resumeExperience.map(({ dates, role, name, href, points }) => (
+                <article className="experience-item" key={name}>
+                  <p className="meta">{dates}</p>
+                  <h3><Link className="experience-link" href={href}>{name}</Link></h3>
+                  <p className="experience-place">{role}</p>
+                  <p>{points[0]}</p>
+                </article>
+              ))}
               <article className="experience-item" id="founder">
                 <p className="meta">{site.leadership.dates}</p>
                 <h3>{site.leadership.role}</h3>

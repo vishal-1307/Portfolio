@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { resumeExperience, resumeProjects, resumeSummary } from "@/content/resume";
 import { site, skills } from "@/content/site";
+import { pageMetadata } from "@/content/metadata";
 
-export const metadata: Metadata = {
-  title: "Resume",
-  description: "Resume of Vishal Kumar Thakur, full-stack and applied AI developer.",
-  alternates: { canonical: "/resume" },
-};
+export const metadata: Metadata = pageMetadata("resume");
 
 export default function ResumePage() {
   return (
-    <main id="main" className="resume-page">
+    <main id="main" tabIndex={-1} className="resume-page">
       <div className="resume-toolbar">
         <Link className="quiet-link" href="/">Portfolio</Link>
         <a className="button button-primary" href={site.resume} download="Vishal-Kumar-Thakur-Resume.pdf">

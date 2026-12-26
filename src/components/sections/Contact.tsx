@@ -3,54 +3,39 @@
 import { useState, type FormEvent } from "react";
 import { site } from "@/content/site";
 
-const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
-const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
-
 export function Contact() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [copyStatus, setCopyStatus] = useState("");
+  const [draftStatus, setDraftStatus] = useState("");
+  const [hasValidationError, setHasValidationError] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopyStatus("Email address copied.");
+    } catch {
+      setCopyStatus("Select the email address to copy it.");
+    }
+  }
+
+  function openDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "sending") return;
-
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    if (data.get("company")) return;
-
+    const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
+
     if (!name || !email || !message) {
-      setStatus("error");
+      setHasValidationError(true);
+      setDraftStatus("Enter your name, email address and a message.");
+      event.currentTarget.querySelector<HTMLInputElement | HTMLTextAreaElement>(!name ? "#contact-name" : !email ? "#contact-email" : "#contact-message")?.focus();
       return;
     }
 
-    if (!endpoint) {
-      const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
-      const body = encodeURIComponent(`${message}\n\n${name} (${email})`);
-      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-      return;
-    }
-
-    setStatus("sending");
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, message, ...(accessKey && { access_key: accessKey }) }),
-      });
-      if (!response.ok) throw new Error("Message request failed");
-
-      if (accessKey) {
-        const result = (await response.json()) as { success?: boolean };
-        if (result.success !== true) throw new Error("The contact provider did not accept the message");
-      }
-
-      form.reset();
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-    }
+    const subject = encodeURIComponent(`Portfolio enquiry from ${name.replace(/[\r\n]+/g, " ")}`);
+    const body = encodeURIComponent(`${message}\n\n${name} (${email})`);
+    setHasValidationError(false);
+    setDraftStatus("If your email app didn’t open, copy my address and paste it into a new message.");
+    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
   }
 
   return (
@@ -58,14 +43,16 @@ export function Contact() {
       <div className="contact-panel">
         <div className="contact-intro">
           <h2 id="contact-title">Get in touch</h2>
-          <p>I’m open to full-stack and applied AI internships, and freelance web development.</p>
+          <p>{site.availability}</p>
           <a className="text-link contact-email" href={`mailto:${site.email}`}>{site.email}</a>
-        </div>
-        <form className="contact-form" onSubmit={handleSubmit} aria-label="Contact Vishal">
-          <div className="honeypot" aria-hidden="true">
-            <label htmlFor="company">Leave this empty</label>
-            <input id="company" name="company" tabIndex={-1} autoComplete="off" />
+          <div className="contact-links">
+            <button className="quiet-link" type="button" onClick={copyEmail}>Copy email</button>
+            <a className="quiet-link" href={site.linkedin}>LinkedIn</a>
           </div>
+          <p className="form-feedback" role="status">{copyStatus}</p>
+        </div>
+        <form className="contact-form" method="post" onSubmit={openDraft} aria-label="Email draft" aria-describedby="contact-help">
+          <p className="form-feedback" id="contact-help">This opens your email app with a draft you can review and send.</p>
           <div className="contact-fields">
             <label htmlFor="contact-name">Name
               <input id="contact-name" name="name" autoComplete="name" maxLength={120} required />
@@ -75,18 +62,12 @@ export function Contact() {
             </label>
           </div>
           <label htmlFor="contact-message">Message
-            <textarea id="contact-message" name="message" rows={4} maxLength={2000} required />
+            <textarea id="contact-message" name="message" rows={4} maxLength={1200} required />
           </label>
-          <button className="button button-primary" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending…" : endpoint ? "Send message" : "Open email draft"}
-          </button>
-          {status === "sent" && <p className="form-feedback" role="status">Message sent. Thank you.</p>}
-          {status === "error" && (
-            <p className="form-feedback form-error" role="alert">
-              Couldn’t send the message. Check the fields or <a href={`mailto:${site.email}`}>email me directly</a>.
-            </p>
-          )}
+          <button className="button button-primary" type="submit">Open email draft</button>
+          <p className={`form-feedback${hasValidationError ? " form-error" : ""}`} role="status">{draftStatus}</p>
         </form>
+        <noscript><p>Use the email address to open your email app.</p></noscript>
       </div>
     </section>
   );

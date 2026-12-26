@@ -24,21 +24,9 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   authors: [{ name: site.name, url: site.url }],
-  openGraph: { type: "website", title, description: site.description, siteName: site.name },
-  twitter: { card: "summary_large_image", title, description: site.description },
 };
 
 export const viewport: Viewport = { themeColor: "#faf9f6", colorScheme: "light" };
-
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  url: site.url,
-  jobTitle: site.title,
-  description: site.description,
-  sameAs: [site.github, site.linkedin],
-};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -46,7 +34,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         {children}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>

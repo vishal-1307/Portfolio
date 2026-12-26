@@ -23,8 +23,17 @@ After changing résumé content, run `npm run resume:pdf` to regenerate the one-
 PDF at `public/resume.pdf` from the same TypeScript content as `/resume`. Check that the
 download opens and its text is selectable.
 
-If the existing `NEXT_PUBLIC_CONTACT_ENDPOINT` is configured, the contact form
-submits there. In a fresh local checkout it opens a prefilled email draft.
+The contact form prepares an email draft locally. To enable website delivery later,
+first approve a provider and a verified recipient, then add a server-side integration
+with validation, rate limiting and spam protection. Keep provider secrets on the server.
+
+Run `npm run start -- --port 3216` after building and `npm run test:smoke` in another terminal.
+The smoke tests cover the route inventory, canonical URLs, the www redirect, the resume
+and social images.
+
+The Content Security Policy is report-only. It allows Next.js inline bootstrap scripts
+and keeps analytics requests on the same origin. Review browser violations on the target
+deployment before considering enforcement.
 
 ## Assets
 

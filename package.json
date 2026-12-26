@@ -9,13 +9,14 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "resume:pdf": "tsx scripts/generate-resume.ts"
+    "resume:pdf": "tsx scripts/generate-resume.ts",
+    "test:smoke": "node --test scripts/smoke.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",
     "@fontsource-variable/newsreader": "^6.0.0",
     "@vercel/analytics": "2.0.1",
-    "next": "16.3.5",
+    "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-icons": "^5.7.0"
@@ -27,10 +28,10 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "eslint": "9.39.1",
-    "eslint-config-next": "16.3.5",
+    "eslint-config-next": "16.5.3",
     "pdfkit": "^0.21.0",
     "postcss": "8.5.28",
-    "sharp": "^0.35.4",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "5.9.3"

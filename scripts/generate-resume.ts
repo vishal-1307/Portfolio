@@ -37,7 +37,7 @@ function entry(label: string, dates?: string, link?: string) {
     doc.font("Helvetica").fontSize(9.15);
     const dateWidth = doc.widthOfString(dates);
     doc.font("Helvetica-Bold").fontSize(10.65).fillColor(ink)
-      .text(label, x, top, { width: width - dateWidth - 12, link });
+      .text(label, x, top, { width: width - dateWidth - 12, link: link ? new URL(link, site.url).href : undefined });
     const next = doc.y;
     doc.font("Helvetica").fontSize(9.15).fillColor(muted)
       .text(dates, x + width - dateWidth, top, { lineBreak: false });
@@ -81,7 +81,7 @@ async function generate() {
   heading("Experience");
   resumeExperience.forEach((item, index) => {
     if (index > 0) doc.moveDown(0.35);
-    entry(`${item.role} | ${item.name}`, item.dates);
+    entry(`${item.role} | ${item.name}`, item.dates, item.href);
     doc.font("Helvetica").fontSize(10.4).fillColor(ink).list([...item.points], {
       bulletRadius: 1.65, textIndent: 13, bulletIndent: 3, lineGap: 1.3,
     });
